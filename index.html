@@ -31,12 +31,12 @@ if(!s)s=fresh()
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{$('warn').textContent='无法存档，请保持页面打开'}}
 const has=i=>s.items.includes(i),boss=()=>s.room%3===2,cap=()=>[45,60,95][s.room%3],zone=()=>Math.floor(s.room/3)%3
 let audio
-function note(f,end,time=.16,delay=0,type='triangle'){
+function note(f,end,time=.16,delay=0,type='triangle',peak=.18){
  if(s.quiet||!(window.AudioContext||window.webkitAudioContext))return
  try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')audio.resume().catch(()=>{})
  let o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+delay
  o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+time)
- v.gain.setValueAtTime(.001,t);v.gain.linearRampToValueAtTime(.18,t+.006);v.gain.exponentialRampToValueAtTime(.001,t+time)
+ v.gain.setValueAtTime(.001,t);v.gain.linearRampToValueAtTime(peak,t+.006);if(peak>.18)v.gain.linearRampToValueAtTime(peak*.72,t+Math.min(.044,time*.3));v.gain.exponentialRampToValueAtTime(.001,t+time)
  o.connect(v).connect(audio.destination);o.start(t);o.stop(t+time)}catch{$('warn').textContent='此设备无法播放音效'}}
 function chime(){[392,523,659,784].forEach((f,i)=>note(f,f,.28,i*.09))}
 $('sound').onclick=()=>{s.quiet=!s.quiet;note(620,880);hud();save()}
@@ -190,8 +190,12 @@ function strike(){
  if(!s.hp)s.phase='dead'}
  save()
  fx={t:performance.now(),damage,crit,ok}
- note(850,90,.12);note(crit?220:145,32,crit?.4:.25,.115,'sine');note(ok?970:220,ok?480:65,.17,.12,'square')
- if(crit)note(1370,2100,.24,.19)
+ // Keep the transient audible on small speakers without raising UI tones.
+ note(1250,270,.145,0,'triangle',.33)
+ note(crit?540:430,ok?165:130,crit?.42:.32,.115,'sine',.44)
+ note(ok?1540:780,ok?660:320,.21,.12,'triangle',.36)
+ note(ok?2380:1220,ok?1150:530,.085,.116,'square',.12)
+ if(crit)note(1370,2100,.28,.19,'triangle',.32)
  for(let el of $('opts').children){el.disabled=true;let good=q.answer.includes(el.value);if(good||selected.includes(el.value)){el.className=good?'right':'wrong';el.textContent=(good?'✓ ':'✗ ')+el.textContent}}
  $('go').hidden=false;$('go').disabled=true
  $('msg').textContent=ok?(crit?'暴击！':'命中！')+' −'+damage+(s.enemy?'':' · 击破'):'受伤 −'+damage+'　正确答案 '+q.answer.join('、')
