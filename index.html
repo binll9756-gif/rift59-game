@@ -1,0 +1,212 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101122"><title>夜行者 · 裂隙远征</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 50% 10%,#232040, #090a14 75%);min-height:100vh;margin:0;color:#f6f2ff;font:16px/1.5 system-ui}main{max-width:820px;margin:auto;padding:12px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{margin-bottom:10px}b,h2{color:#ffda83}small,footer{color:#bcb8d5;font-size:13px}button{font:inherit;cursor:pointer;background:#24233c;color:inherit;border:1px solid #444264;border-radius:9px;padding:10px 14px;box-shadow:0 3px #080912}header button{font-size:13px;padding:5px 9px}button:enabled:hover,button[aria-pressed=true]{border-color:#ffd682;background:#463958}button:active{transform:translateY(2px)}button:disabled{cursor:default}.prime,.prime:enabled:hover{background:#ffcc70;color:#241732;font-weight:bold}.prime:disabled{opacity:.45}
+#arena{overflow:hidden;border:1px solid #575073;border-radius:14px;background:#101122}canvas{display:block;width:100%;image-rendering:pixelated}#bars{display:flex;gap:10%;padding:9px 14px;font-weight:bold;font-size:14px}#bars div{width:45%}i{display:block;background:#38354c;height:8px;margin-top:5px;overflow:hidden}em{display:block;height:100%;transition:width .3s;background:#52ecbf}#status{padding:9px 2px;color:#80ebcf;font-size:14px}section{padding:clamp(12px,2vw,20px);background:#191929;border-radius:14px;border:1px solid #393752}h3{margin:7px 0 13px;font-size:17px;line-height:1.55}#opts{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}#opts button{text-align:left}#opts .right{background:#164b41;border-color:#62ebcb}#opts .wrong{background:#65223c;border-color:#ff7595}nav{margin-top:12px}#msg{flex:1;min-width:140px}footer{margin:12px 0;text-align:center}.loot{width:100%;text-align:left;margin:6px 0}#warn{color:pink}@media(max-width:580px){#opts{grid-template-columns:1fr}main{padding:7px}#bars{font-size:12px;gap:4%}#bars div{width:48%}h3{font-size:16px}button{padding:9px}header b{font-size:14px}}
+button{touch-action:manipulation;min-height:44px}html{-webkit-text-size-adjust:100%}
+@media(max-width:600px){
+main{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+header{gap:4px;margin-bottom:4px}header button{padding:4px 7px}
+#arena{position:sticky;top:0;z-index:2;box-shadow:0 5px 12px #090a1477}
+#bars{padding:6px 9px}#status{gap:4px;font-size:13px}
+#opts button{overflow-wrap:anywhere}button{scroll-margin-top:165px}
+#opts button:enabled:hover:not([aria-pressed=true]){background:#24233c;border-color:#444264}
+#opts button[aria-pressed=true]:enabled{box-shadow:inset 4px 0 #ffcc70}
+footer{font-size:0}footer:after{content:'答对全部 59 题通关 · 错题会再次出现';font-size:12px}
+}
+@media(max-height:460px){#arena{position:static}canvas{max-height:100px;object-fit:contain}}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);-webkit-text-size-adjust:100%}#arena{top:env(safe-area-inset-top)}button{-webkit-tap-highlight-color:transparent}#opts button:disabled{opacity:1;-webkit-text-fill-color:currentColor}header{gap:3px}
+</style><main><header><b>◆ 夜行者</b><small id=level></small><div><button id=sound></button> <button id=motion></button></div></header>
+<div id=arena><div id=bars></div><canvas width=360 height=100 aria-label="夜行者与裂隙怪物的战斗"></canvas></div>
+<div id=status class=row></div><div id=warn></div><section id=panel>游戏正在启动… 若长时间没有显示题目，请用 Safari 打开此网址。</section><footer id=foot></footer></main>
+<script>
+const bank=[{"kind": "单选", "number": 1, "prompt": "（　）是中国特色社会主义最本质的特征,是中国特色社会主义制度的最大优势,是党和国家的根本所在，命脉所在,是全国各族人民的利益所系、命运所系。", "answer": ["A"], "options": ["A.中国共产党领导", "B.全心全意为人民服务", "C.团结带领中国人民不断为美好生活而奋斗", "D.继续推进马克思主义中国化"], "id": 0}, {"kind": "单选", "number": 2, "prompt": "中国共产党是（　）的先锋队，同时是中国人民和中华民族的先锋队。", "answer": ["A"], "options": ["A.中国工人阶级", "B.中国工农阶级", "C.中国农民阶级", "D.中国知识分子阶级"], "id": 1}, {"kind": "单选", "number": 3, "prompt": "（　）是指导党和人民实现中华民族伟大复兴的正确理论。", "answer": ["B"], "options": ["A.中国特色社会主义道路", "B.中国特色社会主义理论体系", "C.中国特色社会主义制度", "D.中国特色社会主义"], "id": 2}, {"kind": "单选", "number": 4, "prompt": "党的团结的思想基础是（　）。", "answer": ["A"], "options": ["A.马克思主义", "B.民主集中制", "C.党的纲领路线"], "id": 3}, {"kind": "单选", "number": 5, "prompt": "党的最高理想和最终目标是（　）。", "answer": ["C"], "options": ["A.全面建设小康社会", "B.建设社会主义", "C.实现共产主义"], "id": 4}, {"kind": "单选", "number": 6, "prompt": "入党的首要条件是（　）。", "answer": ["B"], "options": ["A.优秀的学业课程", "B.正确的入党动机", "C.提交入党申请书的人"], "id": 5}, {"kind": "单选", "number": 7, "prompt": "（　）是推动高质量发展的内在要求。", "answer": ["A"], "options": ["A. 树立正确政绩观", "B. 坚持全面从严治党", "C. 推进共同富裕", "D. 完善治理体系"], "id": 6}, {"kind": "单选", "number": 8, "prompt": "中国共产党的根本宗旨是（　）。", "answer": ["C"], "options": ["A.反腐败", "B.巩固党的执政地位", "C.全心全意为人民服务"], "id": 7}, {"kind": "单选", "number": 9, "prompt": "坚持党的基本路线一百年不动摇的关键是（　）。", "answer": ["B"], "options": ["A.坚持四项基本原则不动摇", "B.坚持以经济建设为中心不动摇", "C.坚持党的领导不动摇"], "id": 8}, {"kind": "单选", "number": 10, "prompt": "在党的纪律面前（　）。", "answer": ["A"], "options": ["A.所有党员一律平等", "B.不同级别的党员干部有区别", "C.对农村党员要求低一些"], "id": 9}, {"kind": "单选", "number": 11, "prompt": "（　）是共产党人必备品格。", "answer": ["B"], "options": ["A. 创新", "B. 务实", "C. 担当", "D. 奉献"], "id": 10}, {"kind": "单选", "number": 12, "prompt": "党的建设必须坚决实现以下六项基本要求：第一，坚持党的基本路线。第二，（　）。第三，坚持新时代党的组织路线。第四，坚持全心全意为人民服务。第五，坚持民主集中制。第六，坚持从严管党治党。", "answer": ["C"], "options": ["A.解放思想，实事求是", "B.坚持一切从实际出发", "C.坚持解放思想，实事求是，与时俱进"], "id": 11}, {"kind": "单选", "number": 13, "prompt": "中国共产党的三大优良作风是（　）。", "answer": ["A"], "options": ["A.理论联系实际，密切联系群众，批评和自我批评", "B.谦虚谨慎、戒骄戒躁、艰苦奋斗", "C.实事求是、群众路线、民主集中制"], "id": 12}, {"kind": "单选", "number": 14, "prompt": "推进党的作风建设，核心是（　）。", "answer": ["A"], "options": ["A.保持党同人民群众的血肉联系", "B.加强政治学习", "C.加强党性修养"], "id": 13}, {"kind": "单选", "number": 15, "prompt": "（　）是发展的根本目的。", "answer": ["A"], "options": ["A.增进民生福祉", "B.壮大综合国力", "C.实现“中国梦”"], "id": 14}, {"kind": "单选", "number": 16, "prompt": "改革开放以来我们取得一切成绩和进步的根本原因，归结起来就是：开辟了中国特色社会主义道路，形成了（　）。", "answer": ["A"], "options": ["A.中国特色社会主义理论体系", "B.中国社会主义理论体系", "C.社会主义理论体系"], "id": 15}, {"kind": "单选", "number": 17, "prompt": "全党同志务必不忘初心、（  ），务必谦虚谨慎、（  ），务必敢于斗争、（  ），坚定历史自信，增强历史主动，谱写新时代中国特色社会主义更加绚丽的华章。（　）", "answer": ["D"], "options": ["A.继续前进 奋发有为 顽强斗争", "B.方得始终 不骄不躁 依靠斗争", "C.砥砺前行 戒躁戒骄 敢于胜利", "D.牢记使命 艰苦奋斗 善于斗争"], "id": 16}, {"kind": "单选", "number": 18, "prompt": "1935年1月，在红军长征途中召开的（　），确立了以毛泽东为核心的党中央的正确领导，挽救了党、挽救了红军、挽救了中国革命，是党的历史上一个生死攸关的转折点。", "answer": ["B"], "options": ["A.古田会议", "B.遵义会议", "C.黎平会议", "D.瓦窑堡会议"], "id": 17}, {"kind": "单选", "number": 19, "prompt": "坚持制度治党、依规治党，以（　）为根本，以民主集中制为核心，完善党内法规制度体系，增强党内法规权威性和执行力，形成坚持真理、修正错误，发现问题、纠正偏差的机制。", "answer": ["C"], "options": ["A.党规", "B.党纪", "C.党章", "D.宪法"], "id": 18}, {"kind": "单选", "number": 20, "prompt": "我们党的最大政治优势是密切联系群众，党执政后的最大危险是（　）。", "answer": ["B"], "options": ["A.权力腐败", "B.脱离群众", "C.以权谋私"], "id": 19}, {"kind": "单选", "number": 21, "prompt": "一百年前,中国共产党的先驱们创建了中国共产党,形成了（　）的伟大建党精神,这是中国共产党的精神之源。", "answer": ["C"], "options": ["A.坚守理想、践行初心,担当使命、不怕牺牲，英勇斗争、对党忠诚", "B.坚持真理、坚守理想,不怕牺牲、英勇斗争，对党忠诚、不负人民", "C.坚持真理、坚守理想，践行初心、担当使命,不怕牺牲、英勇斗争,对党忠诚、不负人民", "D.践行初心、担当使命,不怕牺牲、英勇斗争,对党忠诚、不负人民"], "id": 20}, {"kind": "单选", "number": 22, "prompt": "党员的党龄，从（　）之日算起。", "answer": ["C"], "options": ["A.递交入党志愿书", "B.支部大会通过其为预备党员", "C.预备期满转为正式党员"], "id": 21}, {"kind": "单选", "number": 23, "prompt": "（　）是中国共产党人的精神支柱和政治灵魂，也是保持党的团结统一的思想基础。", "answer": ["B"], "options": ["A.共产主义远大理想和新时代中国特色社会主义共同理想", "B.共产主义远大理想和中国特色社会主义共同理想", "C.共产主义崇高理想和新时代中国特色社会主义共同理想", "D.共产主义崇高理想和中国特色社会主义共同理想"], "id": 22}, {"kind": "单选", "number": 24, "prompt": "四项基本原则的核心是（　）。", "answer": ["B"], "options": ["A.坚持人民民主专政", "B.坚持党的领导", "C.坚持社会主义道路"], "id": 23}, {"kind": "单选", "number": 25, "prompt": "党的（　）是党的根本性建设,决定党的建设方向和效果。", "answer": ["B"], "options": ["A.思想建设", "B.政治建设", "C.组织建设", "D.制度建设"], "id": 24}, {"kind": "单选", "number": 26, "prompt": "（　）是我们立党立国、兴党兴国的根本指导思想。", "answer": ["B"], "options": ["A.科学社会主义", "B.马克思主义", "C.列宁主义", "D.毛泽东思想"], "id": 25}, {"kind": "单选", "number": 27, "prompt": "要坚持（　）、人民当家作主、依法治国有机统一，长期坚持、不断完善人民代表大会制度，坚定不移走中国特色社会主义政治发展道路。", "answer": ["B"], "options": ["A.中央政治局的领导", "B.党的领导", "C.政府的领导"], "id": 26}, {"kind": "单选", "number": 28, "prompt": "加强和改进党的作风建设，核心问题是（　）。", "answer": ["C"], "options": ["A.保持思想上的坚定性", "B.保持原则问题上的坚定性", "C.保持党同人民群众的血肉联系"], "id": 27}, {"kind": "单选", "number": 29, "prompt": "2025年全国两会强调，今年经济社会发展要坚持（　）工作总基调，完整准确全面贯彻新发展理念，加快构建新发展格局，扎实推动高质量发展。", "answer": ["A"], "options": ["A.稳中求进", "B.积极进取", "C.改革创新", "D.高质量发展"], "id": 28}, {"kind": "单选", "number": 30, "prompt": "二十届四中全会提出，如期实现建军一百年奋斗目标，高质量推进国防与军队现代化，要贯彻（　）思想。", "answer": ["A"], "options": ["A.习近平强军", "B.科技强军", "C.依法治军", "D.总体国家安全观"], "id": 29}, {"kind": "单选", "number": 31, "prompt": "《中共中央关于制定国民经济和社会发展第十五个五年规划的建议》强调把解决好（　）问题作为全党工作重中之重。", "answer": ["B"], "options": ["A.金融风险", "B.“三农”问题", "C.科技创新", "D.环境保护"], "id": 30}, {"kind": "单选", "number": 32, "prompt": "加快经济社会发展全面绿色转型,建设美丽中国。牢固树立和践行绿水青山就是金山银山的理念,要以（　）为牵引。", "answer": ["B"], "options": ["A.数字经济", "B.碳达峰碳中和", "C.污染防治", "D.生态修复"], "id": 31}, {"kind": "单选", "number": 33, "prompt": "二十届四中全会公报指出，“十五五”时期经济社会发展的主题是（　）。", "answer": ["C"], "options": ["A.以经济建设为中心", "B.以改革创新为根本动力", "C.以推动高质量发展为主题", "D.以满足人民日益增长的美好生活需要为根本目的"], "id": 32}, {"kind": "单选", "number": 34, "prompt": "二十届四中全会公报指出，建设现代化产业体系，巩固壮大（　）根基。", "answer": ["A"], "options": ["A.实体经济", "B.虚拟经济", "C.数字经济", "D.金融经济"], "id": 33}, {"kind": "单选", "number": 35, "prompt": "实现社会主义现代化是一个（　）式递进、不断发展进步的历史过程，需要不懈努力、接续奋斗。", "answer": ["B"], "options": ["A. 跨越", "B.阶梯", "C.飞跃"], "id": 34}, {"kind": "单选", "number": 36, "prompt": "到二〇三五年实现我国经济实力、科技实力、（　）实力、综合国力和国际影响力大幅跃升", "answer": ["B"], "options": ["A.创新", "B.国防", "C.军事"], "id": 35}, {"kind": "单选", "number": 37, "prompt": "我们要坚持（　），承认世界上只有一个中国，台湾是中国领土不可分割的一部分，中华人民共和国政府是代表全中国的唯一合法政府。", "answer": ["A"], "options": ["A. 一个中国原则", "B. 和平共处原则", "C. 互利共赢原则", "D. 独立自主原则"], "id": 36}, {"kind": "单选", "number": 38, "prompt": "从基层实践找到解决问题的“金钥匙”，强调做好（　）", "answer": ["B"], "options": ["A.理论学习", "B.群众工作", "C.巡视监督", "D.制度修订"], "id": 37}, {"kind": "单选", "number": 39, "prompt": "跳出治乱兴衰历史周期率的第二个答案是（　）", "answer": ["B"], "options": ["A.人民监督", "B.党的自我建设", "C.制度建设", "D.群众路线"], "id": 38}, {"kind": "多选", "number": 40, "prompt": "《党章》规定，党员在留党察看期间没有:（　）。", "answer": ["A", "B", "C"], "options": ["A.表决权", "B.被选举权", "C.选举权", "D.申诉权"], "id": 39}, {"kind": "多选", "number": 41, "prompt": "《党章》规定，党的纪律处分有五种（　）、开除党籍。", "answer": ["A", "B", "C", "D"], "options": ["A.警告", "B.严重警告", "C.撤销党内职务", "D.留党察看"], "id": 40}, {"kind": "多选", "number": 42, "prompt": "党的地方各级代表大会的职权（　）。", "answer": ["A", "B", "C", "D"], "options": ["A.听取和审查同级委员会的报告", "B.听取和审查同级纪律检查委员会的报告", "C.讨论本地区范围内的重大问题并作出决议", "D.选举同级党的委员会，选举同级党的纪律检查委员会"], "id": 41}, {"kind": "多选", "number": 43, "prompt": "《党章》规定，党的基层组织根据工作需要和党员人数，经上级党组织批准，设立（　）。", "answer": ["A", "B", "C"], "options": ["A.党的基层委员会", "B.支部委员会", "C.总支部委员会", "D.团支部"], "id": 42}, {"kind": "多选", "number": 44, "prompt": "党的纪律主要包括:（　）。", "answer": ["A", "B", "C", "D", "E", "F"], "options": ["A.政治纪律", "B.廉洁纪律", "C.工作纪律", "D.组织纪律", "E.群众纪律", "F.生活纪律"], "id": 43}, {"kind": "多选", "number": 45, "prompt": "党支部的“三会一课”制度的“三会”指的是（　）。", "answer": ["A", "C", "D"], "options": ["A.党支部党员大会", "B.党员代表大会", "C.党支部委员会议", "D.党小组会"], "id": 44}, {"kind": "多选", "number": 46, "prompt": "面对党的建设出现的新情况新问题，要善于运用新思路、新举措、新办法破解矛盾，增强党建工作的（　）。", "answer": ["A", "B"], "options": ["A. 时代性", "B. 实效性", "C. 创新性", "D. 针对性"], "id": 45}, {"kind": "多选", "number": 47, "prompt": "求真务实、真抓实干的优良作风，是（　）。", "answer": ["A", "B"], "options": ["A. 正确政绩观的鲜明底色", "B. 推动高质量发展的重要保障", "C. 全面依法治国的根本遵循", "D. 文化自信的核心要义"], "id": 46}, {"kind": "判断", "number": 1, "prompt": "加强和改进党的作风建设，核心问题是保持原则问题上的坚定性。", "answer": ["×"], "options": ["√ 正确", "× 错误"], "id": 77}, {"kind": "判断", "number": 2, "prompt": "建设经济强国是中华民族伟大复兴的基础工程。", "answer": ["×"], "options": ["√ 正确", "× 错误"], "id": 78}, {"kind": "判断", "number": 3, "prompt": "高质量发展是全面建设社会主义现代化国家的首要任务。", "answer": ["√"], "options": ["√ 正确", "× 错误"], "id": 79}, {"kind": "判断", "number": 4, "prompt": "党员如果没有正当理由，连续两年不参加党的组织生活，或不交纳党费，或不做党所分配的工作，就被认为是自行脱党。支部大会应当决定把这样的党员除名，并报上级党组织批准。", "answer": ["×"], "options": ["√ 正确", "× 错误"], "id": 80}, {"kind": "判断", "number": 5, "prompt": "党的下级组织如果认为上级组织的决定不符合本地区、本部门实际情况，可以不必执行但应同时再向上级组织报告。", "answer": ["×"], "options": ["√ 正确", "× 错误"], "id": 81}, {"kind": "判断", "number": 6, "prompt": "坚决做到“两个维护”是指，必须坚决维护习近平总书记党中央的核心、全党的核心地位，坚决维护党中央权威和集中统一领导。", "answer": ["√"], "options": ["√ 正确", "× 错误"], "id": 82}, {"kind": "判断", "number": 7, "prompt": "根据党章规定，党的中央委员会全体会议每年至少举行一次。", "answer": ["√"], "options": ["√ 正确", "× 错误"], "id": 83}, {"kind": "判断", "number": 8, "prompt": "树立和践行正确政绩观，起决定性作用的是党性。", "answer": ["√"], "options": ["√ 正确", "× 错误"], "id": 84}, {"kind": "判断", "number": 9, "prompt": "党的二十届四中全会通过的决定，具有党内法规的效力，对全党具有约束力。", "answer": ["×"], "options": ["√ 正确", "× 错误"], "id": 85}, {"kind": "判断", "number": 10, "prompt": "衡量党性强弱的根本尺子是公、私二字。", "answer": ["√"], "options": ["√ 正确", "× 错误"], "id": 86}, {"kind": "判断", "number": 11, "prompt": "二十届五中全会“1234567”，数字“5”代表健全全面从严治党五个体系。", "answer": ["√"], "options": ["√ 正确", "× 错误"], "id": 87}, {"kind": "判断", "number": 12, "prompt": "十八届五中全会审议通过了“十三五”规划建议。", "answer": ["√"], "options": ["√ 正确", "× 错误"], "id": 88}]
+const $=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d'),key='rift59-mobile-v1'
+const perks=[['雷鸣','每次命中额外造成 4 点伤害'],['寒甲','每次受伤减少 5 点'],['汲取','每次命中恢复 4 点生命'],['残影','每次暴击追加 15 点伤害'],['星火','暴击所需连击从 3 降至 2'],['灵泉','立即回满生命，并增加 25 点生命上限']]
+const enemies=['苔原巨灵','雾翼','熔岩王','幽焰','石像鬼','霜翼领主','夜魇','苍岩卫','蚀月魔王']
+function mix(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fresh(){return {deck:mix(bank.map((_,i)=>i)),hp:100,max:100,room:0,enemy:45,combo:0,items:[],miss:[],phase:'fight',quiet:false,low:matchMedia('(prefers-reduced-motion: reduce)').matches,deaths:0}}
+let s
+try{s=JSON.parse(localStorage.getItem(key))}catch{}
+if(!s)s=fresh()
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{$('warn').textContent='无法存档，请保持页面打开'}}
+const has=i=>s.items.includes(i),boss=()=>s.room%3===2,cap=()=>[45,60,95][s.room%3],zone=()=>Math.floor(s.room/3)%3
+let audio
+function note(f,end,time=.16,delay=0,type='triangle'){
+ if(s.quiet||!(window.AudioContext||window.webkitAudioContext))return
+ try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')audio.resume().catch(()=>{})
+ let o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+delay
+ o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+time)
+ v.gain.setValueAtTime(.001,t);v.gain.linearRampToValueAtTime(.18,t+.006);v.gain.exponentialRampToValueAtTime(.001,t+time)
+ o.connect(v).connect(audio.destination);o.start(t);o.stop(t+time)}catch{$('warn').textContent='此设备无法播放音效'}}
+function chime(){[392,523,659,784].forEach((f,i)=>note(f,f,.28,i*.09))}
+$('sound').onclick=()=>{s.quiet=!s.quiet;note(620,880);hud();save()}
+$('motion').onclick=()=>{s.low=!s.low;hud();save()}
+const hero=[
+'     bbbb     ',
+'   bbccccb    ',
+'  bccddddcb   ',
+'  bcdcccccb   ',
+'  bccaaaaaab  ',
+'  bcaaddada   ',
+'  bbbaaaaaa   ',
+' eeeeeeeeee   ',
+'eeeffcccb     ',
+'eebcbdccbba   ',
+' bccbbffbb    ',
+' bcbbaaaab    ',
+' bbaab  aab   ',
+'   bbb  bbb   ']
+const beasts=[[
+'  c         c  ',
+'  bc  ccc  cb  ',
+'  bccddddcccb  ',
+'  bbbccccccbb  ',
+' bcbbaaaaabbcb ',
+' bcbdeaaadebcb ',
+'  bbbaaaaabbb  ',
+' cccbcdddbcccc ',
+'cdccbcceccbcdcc',
+'cccbabbcbabcccb',
+'bbb bbbbbbb bbb',
+' bb bcc bcc bb ',
+'    bbb bbb    '],[
+'d             d',
+'cd  c     c  dc',
+'bcd bc   cb dcb',
+'bccdbcccccbdccb',
+'bcbccddddcccbcb',
+' bbbcaacaacbbb ',
+'  bbcdecedcbb  ',
+'   bbaaaaabb   ',
+'    bcdd d b   ',
+'    bbcccbb    ',
+'     bbcbb     ',
+'       cb      ',
+'      cb       '],[
+'d      e      d',
+'cd    ded    dc',
+'bcd  cdddc  dcb',
+' bccdddddddccb ',
+' bbcccccccccbb ',
+' bbcaaaaaaacbb ',
+' bbaeeaa aeeab ',
+'  bcaaaaaaacb  ',
+' cccbdcacdbccc ',
+'dcccbbddd bbccd',
+'bcbbbbcecbbbbcb',
+'bb bbcdddcbb bb',
+'b  bbbcccbbb  b',
+'  bbcbbbbb cbb ',
+' bb  bb bb  bb ']]
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function sprite(rows,x,y,k,p){rows.forEach((r,j)=>[...r].forEach((v,i)=>{if(p[v])rect(x+i*k,y+j*k,k,k,p[v])}))}
+let fx=null
+function frame(t){
+ const z=zone(),bg=[['#211c51','#af648c','#473467'],['#10264b','#57b1bf','#205272'],['#401d44','#e88254','#702f50']][z]
+ let e=fx?(t-fx.t):9999,hit=e>=115&&e<205,crit=fx?.crit,ok=fx?.ok
+ let g=ctx.createLinearGradient(0,0,0,90);g.addColorStop(0,bg[0]);g.addColorStop(1,bg[1]);rect(0,0,360,100,g)
+ ctx.save()
+ if(hit&&!s.low)ctx.translate(Math.sin(e)* (crit?5:2),Math.cos(e)*2)
+ for(let i=0;i<55;i++)rect(i*137%360,i*i*13%61,1,1,'#ffeecb')
+ for(let i=-16;i<=16;i++){let a=Math.sqrt(256-i*i);rect(180-a,33+i,2*a,1,'#ffe3ac')}
+ for(let i=-3;i<365;i+=3){let h=17+12*Math.sin(i/27)+7*Math.cos(i/8);rect(i,79-h,3,40,bg[2])}
+ for(let i=0;i<14;i++){let x=i*31-13,h=15+i*41%31;rect(x,84-h,12,h,'#191832');rect(x-2,82-h,16,3,'#191832');rect(x+4,87-h,2,5,'#ffb86a')}
+ rect(-6,83,375,23,'#101121');rect(-6,83,375,2,'#a57f9e')
+ for(let i=0;i<22;i++)rect(i*18,86,16,5,'#403550')
+ for(let i=0;i<22;i++)rect((i*47+(s.low?0:t/85))%360,80-(i*37+(s.low?0:t/76))%65,2,1,'#ffc47e')
+ let dash=s.low?0:e<115?Math.pow(e/115,3):e<205?1:Math.max(0,1-(e-205)/220)**2
+ let push=s.low?0:e>=115&&e<440?16*Math.pow(1-(e-115)/325,2):0
+ let x=51+(ok?dash*163:-push),y=268+(ok?push:-dash*163),bob=s.low?0:Math.sin(t/280)*1.6
+ let heroPal={a:'#0b0c20',b:'#352978',c:'#7067de',d:'#98fff4',e:'#f54d61',f:'#ffbb5e'}
+ let [c,d]=[['#44bb9d','#baffcb'],['#ab6af2','#ffbef0'],['#ec5361','#ffba59']][(s.room+z)%3]
+ let monster={a:'#160e28',b:'#472453',c,d,e:'#fff8ac'}
+ if(hit&&!s.low)for(let k in monster)(ok?monster:heroPal)[k]='#fff8ce'
+ sprite(hero,x,54+bob,2,heroPal)
+ let k=boss()?4:3
+ sprite(beasts[boss()?2:(s.room+z)%2],y-7*k,82-k*13+bob*2-(boss()?6:0),k,monster)
+ if(e>=115&&e<750){
+ let u=(e-115)/635,X=ok?268:67
+ if(!s.low){
+ if(hit){ctx.strokeStyle=crit?'#ffdc69':'#98fff4';ctx.lineWidth=5;ctx.beginPath();ctx.arc(X,44,29,-1.65,1.1);ctx.stroke()}
+ for(let i=0;i<(crit?34:17);i++){let r=8+Math.sqrt(u)*(22+i%6*8);rect(X+Math.cos(i*5)*r,53+Math.sin(i*5)*r+u*u*36,4,2,i%2?'#fff1b3':ok?'#6cffed':'#ff5868')}}
+ ctx.font='bold '+(crit?18:14)+'px monospace';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#190e26';ctx.fillStyle=ok?'#ffdd72':'#ff788d'
+ let label=(crit?'CRIT ':'')+'-'+fx.damage,Y=s.low?21:40-23*Math.sin(Math.min(1,u*2)*1.57)
+ ctx.strokeText(label,X,Y);ctx.fillText(label,X,Y)}
+ ctx.restore();requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+function hud(){
+ $('sound').textContent=s.quiet?'音效关':'音效开';$('motion').textContent=s.low?'轻动效':'强动效'
+ $('level').textContent=['暮色遗迹','霜潮城','赤月谷'][zone()]+'　'+(s.room+1)+' 层'
+ function bar(name,n,max,color){return '<div>'+name+'　'+n+'/'+max+'<i><em style="width:'+100*n/max+'%;background:'+color+'"></em></i></div>'}
+ $('bars').innerHTML=bar('夜行者',s.hp,s.max,'#61f0c3')+bar((boss()?'♛ ':'')+enemies[s.room%9],s.enemy,cap(),'#ff6184')
+ $('status').innerHTML='<span>连击 × '+s.combo+'　'+(s.items.map(i=>perks[i][0]).join(' · ')||'每 3 连击暴击')+'</span><b>已掌握 '+(59-s.deck.length)+' / 59</b>'
+ $('foot').textContent='数字键选择 · 回车确认或继续　｜　待复习 '+s.miss.length+'　｜　复活 '+s.deaths+' 次'
+}
+let selected=[],busy=false
+function render(){
+ save();hud();selected=[];busy=false;window.scrollTo(0,0)
+ const p=$('panel')
+ if(s.phase==='loot'){
+ p.innerHTML='<b>✦ 击败了'+enemies[s.room%9]+'！选择一件遗物</b>'
+ for(let i of s.choices){
+ let btn=document.createElement('button');btn.className='loot';btn.innerHTML='<b>'+perks[i][0]+'</b>　'+perks[i][1]
+ btn.onclick=()=>{s.items.push(i);if(i===5){s.max+=25;s.hp=s.max}note(440,980);advance()};p.append(btn)}
+ return}
+ if(s.phase!=='fight'){
+ let end=s.phase==='end',dead=s.phase==='dead'
+ p.innerHTML='<h2>'+(end?'远征完成 · 59 题全部拿下':dead?'倒下了，失去本轮遗物':boss()?'首领已击败 · 新区域开启':'遗物集齐 · 营地休整')+'</h2><p>'+(end?'抵达第 '+(s.room+1)+' 层，复活 '+s.deaths+' 次。':dead?'已答对的题目保留，满血重试本层。':'回复 30 点生命，带着遗物继续前进。')+'</p><button class=prime id=go>'+(end?'再玩一轮':dead?'重新出发':(boss()?'进入下一区域':'进入下一层'))+'</button>'
+ $('go').onclick=()=>{if(end){if(!confirm('重置本轮进度？'))return;s={...fresh(),quiet:s.quiet,low:s.low}}
+ else if(dead){Object.assign(s,{items:[],hp:100,max:100,enemy:cap(),phase:'fight'});s.deaths++}
+ else{s.hp=Math.min(s.max,s.hp+30);advance();return}render()};return}
+ let q=bank[s.deck[0]],multi=q.kind==='多选'
+ p.innerHTML='<div class=row><b>'+q.kind+(s.miss.includes(s.deck[0])?' · 复仇挑战':'')+'</b><small>失误 −'+cost()+' 生命</small></div><h3></h3><div id=opts></div><nav><div id=msg role=status>'+(multi?'选齐后出击':'选中即出击')+'</div><button id=go class=prime disabled>出击</button></nav>'
+ p.querySelector('h3').textContent=q.prompt
+ $('go').hidden=!multi;$('go').onclick=strike
+ q.options.forEach((opt,i)=>{
+ let btn=document.createElement('button');btn.textContent=opt;btn.value=opt[0];btn.setAttribute('aria-pressed','false')
+ btn.onclick=()=>{if(busy)return
+ let k=opt[0];selected=selected.includes(k)?selected.filter(x=>x!==k):[...selected,k]
+ btn.setAttribute('aria-pressed',selected.includes(k));$('go').disabled=!selected.length
+ if(!multi)strike();else note(420,640,.08)}
+ $('opts').append(btn)})
+}
+function cost(){return (boss()?24:16)-(has(1)?5:0)}
+function advance(){s.room++;s.enemy=cap();s.phase='fight';render()}
+function strike(){
+ if(busy||!selected.length)return
+ busy=true
+ let id=s.deck.shift(),q=bank[id],ok=selected.length===q.answer.length&&q.answer.every(x=>selected.includes(x))
+ s.combo=ok?s.combo+1:0
+ let crit=ok&&s.combo%(has(4)?2:3)===0,damage=ok?10+(has(0)?4:0)+(crit?(has(3)?30:15):0):cost()
+ if(ok){
+ s.enemy=Math.max(0,s.enemy-damage);s.miss=s.miss.filter(x=>x!==id)
+ if(has(2))s.hp=Math.min(s.max,s.hp+4)
+ if(!s.deck.length){damage+=s.enemy;s.enemy=0;s.phase='end'}
+ else if(!s.enemy){
+ if(boss()||s.items.length===6)s.phase='clear'
+ else{s.phase='loot';s.choices=mix(perks.map((_,i)=>i).filter(i=>!has(i))).slice(0,3)}}
+ }else{
+ s.hp=Math.max(0,s.hp-damage);s.deck.splice(3,0,id);if(!s.miss.includes(id))s.miss.push(id)
+ if(!s.hp)s.phase='dead'}
+ save()
+ fx={t:performance.now(),damage,crit,ok}
+ note(850,90,.12);note(crit?220:145,32,crit?.4:.25,.115,'sine');note(ok?970:220,ok?480:65,.17,.12,'square')
+ if(crit)note(1370,2100,.24,.19)
+ for(let el of $('opts').children){el.disabled=true;let good=q.answer.includes(el.value);if(good||selected.includes(el.value)){el.className=good?'right':'wrong';el.textContent=(good?'✓ ':'✗ ')+el.textContent}}
+ $('go').hidden=false;$('go').disabled=true
+ $('msg').textContent=ok?(crit?'暴击！':'命中！')+' −'+damage+(s.enemy?'':' · 击破'):'受伤 −'+damage+'　正确答案 '+q.answer.join('、')
+ setTimeout(hud,115)
+ setTimeout(()=>{
+ if(!s.enemy||s.phase==='end')chime()
+ $('go').textContent=({fight:'继续',loot:'拾取遗物',clear:'过关',dead:'查看战况',end:'结算'})[s.phase]
+ $('go').disabled=false;$('go').onclick=render
+ $('go').scrollIntoView({block:'nearest'})
+ },450)
+}
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
+ if(/^[1-6]$/.test(e.key))$('opts')?.children[+e.key-1]?.click()
+ if(e.key==='Enter'&&$('go')&&!document.activeElement.closest('header')){e.preventDefault();$('go').click()}
+})
+render()
+</script></html>
