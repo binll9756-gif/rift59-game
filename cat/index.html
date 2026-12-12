@@ -1,0 +1,248 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>团子猫的记忆小屋</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fcf3df;background-image:radial-gradient(#eedcba 1px,transparent 1px);background-size:17px 17px;color:#413334;font:16px/1.65 system-ui}main{max-width:750px;margin:auto;padding:12px 12px calc(28px + env(safe-area-inset-bottom))}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}b{color:#85432d}button,select{font:inherit;border:2px solid #563e37;background:#fffaf0;color:inherit;box-shadow:0 3px #563e37;padding:8px 12px;border-radius:12px;cursor:pointer;touch-action:manipulation;min-height:44px}button:active{translate:0 2px;box-shadow:none}button:hover{background:#ffebba}button:disabled{opacity:.5;cursor:default}.go,.go:hover{background:#236555;color:white}.sun{background:#ffca60}header button,select{font-size:14px;padding:5px 9px}header{margin:0 0 12px}#scene{position:relative;border:3px solid #563e37;overflow:hidden;border-radius:19px;background:#a8deec}canvas{width:100%;display:block;image-rendering:pixelated}#float{position:absolute;left:35%;bottom:35%;font-weight:900;background:white;border-radius:20px;padding:3px 10px;display:none}#float.show{display:block;animation:up .8s both}@keyframes up{to{transform:translateY(-44px);opacity:0}}
+#stats{margin:10px 0;font-size:14px;font-weight:bold}section{padding:clamp(14px,3vw,23px);border:2px solid #61453e;border-radius:18px;background:#fffdf6;box-shadow:0 5px #d8bd97}h3{font-size:18px;margin:10px 0}small{font-size:14px;color:#765747}article{background:#f5eedb;padding:12px;border-radius:12px;margin:10px 0}article p{margin:5px 0}mark{background:#ffe08c;color:#6c331b;font-weight:bold}nav{margin-top:15px}.chips{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.chips button{text-align:left}#line{color:#146553;font-weight:bold}#note{color:#994326}.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:10px 0}.tiles button{padding:4px}.tiles .done{background:#a4e1b4}.shop{margin-top:8px;padding:10px;background:#faf0d8;border-radius:12px}.bar{height:7px;background:#e6dac5;border-radius:5px;margin:10px 0;overflow:hidden}.bar div{height:100%;background:#4d9e77}#warn{color:#992516}textarea{width:100%;font:inherit;padding:8px;border-radius:10px}footer{font-size:13px;text-align:center;margin:16px;color:#795843}@media(max-width:430px){header b{font-size:15px}header button{padding:4px 7px}h3{font-size:17px}#stats{font-size:13px}}
+button{-webkit-tap-highlight-color:transparent}body{-webkit-text-size-adjust:100%}</style><main><header><b>团子猫的记忆小屋</b><div><button id=map>图鉴</button> <button id=home>小屋</button> <button id=snd>声音</button></div></header>
+<div id=scene><canvas width=320 height=82 aria-label="橘猫团子与果冻史莱姆"></canvas><div id=float aria-hidden=true></div></div>
+<div id=stats class=row></div><div id=plan style="background:#fff4ce;border-radius:12px;padding:8px 12px;margin-bottom:10px"><div class=row><b id=summary></b><button id=today class=go>随机一题</button></div><small id=timing></small></div><div id=warn></div><section id=panel>若画面一直空白，请在 Safari 或系统浏览器打开游戏网址，并允许 JavaScript。</section><footer>填空 30 · 简答 8 · 论述 7　｜　进度保存在本浏览器</footer></main>
+<script>
+const bank=[["[1]是全面建设社会主义现代化国家的首要任务。", "<mark>高质量发展</mark>是全面建设社会主义现代化国家的首要任务。</div>", ["高质量", "发展"], "高＿＿＿＿"], ["[1]是民族复兴的根基，[2]是国家强盛的前提。", "<mark>国家安全</mark>是民族复兴的根基，<mark>社会稳定</mark>是国家强盛的前提。</div>", ["国家", "安全", "社会", "稳定"], "国＿＿＿  ·  社＿＿＿"], ["中国共产党的[1]和[2]是实现共产主义。", "中国共产党的<mark>最高理想</mark>和<mark>最终目标</mark>是实现共产主义。</div>", ["最高", "理想", "最终", "目标"], "最＿＿＿  ·  最＿＿＿"], ["[1]，是我们党最鲜明的品格，也是我们党最大的优势。", "<mark>勇于自我革命</mark>，是我们党最鲜明的品格，也是我们党最大的优势。</div>", ["勇于", "自我", "革命"], "勇＿＿＿＿＿"], ["2026年4月10日，习近平总书记会见中国国民党主席郑丽文，总书记就两岸关系发展提出了4点意见。第二点提出两岸同胞要守护好、建设好这个共同家园，根本在于[1]、[2]，核心是认同两岸同属一个中国。", "2026年4月10日，习近平总书记会见中国国民党主席郑丽文，总书记就两岸关系发展提出了4点意见。第二点提出两岸同胞要守护好、建设好这个共同家园，根本在于<mark>坚持“九二共识”</mark>、<mark>反对“台独”</mark>，核心是认同两岸同属一个中国。</div>", ["坚持", "“九二共识”", "反对", "“台独”"], "坚＿＿＿＿＿＿＿  ·  反＿＿＿＿＿"], ["发展党员，必须经过党的支部，坚持[1]的原则。", "发展党员，必须经过党的支部，坚持<mark>个别吸收</mark>的原则。</div>", ["个别", "吸收"], "个＿＿＿"], ["民主集中制是党的根本[1]原则，也是[2]在党的生活中的运用。", "民主集中制是党的根本<mark>组织</mark>原则，也是<mark>群众路线</mark>在党的生活中的运用。</div>", ["组织", "群众", "路线"], "组＿  ·  群＿＿＿"], ["被习近平总书记称为中国共产党人精神上的“钙”的是[1]。", "被习近平总书记称为中国共产党人精神上的“钙”的是<mark>理想信念</mark>。</div>", ["理想", "信念"], "理＿＿＿"], ["《党章》明确，必须坚持[1]的发展思想，坚持创新、协调、绿色、开放、共享的发展理念。", "《党章》明确，必须坚持<mark>以人民为中心</mark>的发展思想，坚持创新、协调、绿色、开放、共享的发展理念。</div>", ["以人民", "为中心"], "以＿＿＿＿＿"], ["中国共产党是[1]的先锋队，同时是中国人民和中华民族的先锋队，是中国特色社会主义事业的领导核心。", "中国共产党是<mark>中国工人阶级</mark>的先锋队，同时是中国人民和中华民族的先锋队，是中国特色社会主义事业的领导核心。</div>", ["中国", "工人", "阶级"], "中＿＿＿＿＿"], ["以占全球 6% 的淡水资源创造了世界 18% 以上的经济总量，我国治水的成功实践为世界提供了[1]。", "以占全球 6% 的淡水资源创造了世界 18% 以上的经济总量，我国治水的成功实践为世界提供了<mark>中国方案</mark>。</div>", ["中国", "方案"], "中＿＿＿"], ["[1]与发展观密切相连，树立正确政绩观是推动高质量发展的内在要求。", "<mark>政绩观</mark>与发展观密切相连，树立正确政绩观是推动高质量发展的内在要求。</div>", ["政绩", "观"], "政＿＿"], ["《党章》明确规定,中国共产党以马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观和[1]作为自己的行动指南。", "《党章》明确规定,中国共产党以马克思列宁主义、毛泽东思想、邓小平理论、“三个代表”重要思想、科学发展观和<mark>习近平新时代中国特色社会主义思想</mark>作为自己的行动指南。</div>", ["习近平", "新时代", "中国特色社会主义", "思想"], "习＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿"], ["新时代中国特色社会主义思想，明确中国特色社会主义最本质的特征是[1]。", "新时代中国特色社会主义思想，明确中国特色社会主义最本质的特征是<mark>中国共产党的领导</mark>。</div>", ["中国共产党", "的领导"], "中＿＿＿＿＿＿＿"], ["习近平总书记提出：建设社会主义现代化强国，关键在[1]。", "习近平总书记提出：建设社会主义现代化强国，关键在<mark>科技自立自强</mark>。</div>", ["科技", "自立", "自强"], "科＿＿＿＿＿"], ["党在新世纪新阶段的奋斗目标是[1]、[2]。", "党在新世纪新阶段的奋斗目标是<mark>全面建设小康社会</mark>、<mark>推进社会主义现代化</mark>。</div>", ["全面建设", "小康社会", "推进", "社会主义", "现代化"], "全＿＿＿＿＿＿＿  ·  推＿＿＿＿＿＿＿＿"], ["[1]是实现社会主义现代化、创造人民美好生活的必由之路。", "<mark>中国特色社会主义道路</mark>是实现社会主义现代化、创造人民美好生活的必由之路。</div>", ["中国特色", "社会主义", "道路"], "中＿＿＿＿＿＿＿＿＿"], ["《党章》规定，我们要坚持和完善人民代表大会制度、中国共产党领导的多党合作和[1]、民族区域自治制度以及基层群众自治制度。", "《党章》规定，我们要坚持和完善人民代表大会制度、中国共产党领导的多党合作和<mark>政治协商制度</mark>、民族区域自治制度以及基层群众自治制度。</div>", ["政治", "协商", "制度"], "政＿＿＿＿＿"], ["马克思主义中国化的理论成果，集中体现为第一次飞跃形成的毛泽东思  想和第二次飞跃形成的[1]。", "马克思主义中国化的理论成果，集中体现为第一次飞跃形成的毛泽东思  想和第二次飞跃形成的<mark>中国特色社会主义理论体系</mark>。</div>", ["中国特色", "社会主义", "理论体系"], "中＿＿＿＿＿＿＿＿＿＿＿"], ["中国特色社会主义的根本政治制度是[1]。", "中国特色社会主义的根本政治制度是<mark>人民代表大会制度</mark>。</div>", ["人民", "代表大会", "制度"], "人＿＿＿＿＿＿＿"], ["标志着中国共产党开始独立领导革命战争和创建人民军队的事件是 [1]。", "标志着中国共产党开始独立领导革命战争和创建人民军队的事件是 <mark>南昌起义</mark>。</div>", ["南昌", "起义"], "南＿＿＿"], ["发展党员，必须把[1]标准放在首位，经过党的支部，坚持个别吸收的原则。", "发展党员，必须把<mark>政治</mark>标准放在首位，经过党的支部，坚持个别吸收的原则。 </div>", ["政治"], "政＿"], ["《党章》明确，必须坚持[1]的发展思想，坚持创新、协调、绿色、开放、共享的发展理念。", "《党章》明确，必须坚持<mark>以人民为中心</mark>的发展思想，坚持创新、协调、绿色、开放、共享的发展理念。 </div>", ["以人民", "为中心"], "以＿＿＿＿＿"], ["《党章》规定，申请入党的人，要填写入党志愿书，要有[1]正式党员作介绍人，要经过支部大会通过和上级党组织批准，并且经过预备期的考察，才能成为正式党员。", "《党章》规定，申请入党的人，要填写入党志愿书，要有<mark>两名</mark>正式党员作介绍人，要经过支部大会通过和上级党组织批准，并且经过预备期的考察，才能成为正式党员。</div>", ["两名"], "两＿"], ["《党章》规定，年满十八岁的中国工人、农民、军人、知识分子和其他社会阶层的先进分子，承认党的纲领和章程，愿意参加党的一个组织并在其中积极工作、[1]和按期交纳党费的，可以申请加入中国共产党。", "《党章》规定，年满十八岁的中国工人、农民、军人、知识分子和其他社会阶层的先进分子，承认党的纲领和章程，愿意参加党的一个组织并在其中积极工作、<mark>执行党的决议</mark>和按期交纳党费的，可以申请加入中国共产党。</div>", ["执行", "党的", "决议"], "执＿＿＿＿＿"], ["《党章》规定，必须按照中国特色社会主义事业总体布局，全面推进经济建设、[1]、[2]、[3]、生态文明建设。", "《党章》规定，必须按照中国特色社会主义事业总体布局，全面推进经济建设、<mark>政治建设</mark>、<mark>文化建设</mark>、<mark>社会建设</mark>、生态文明建设。</div>", ["政治建设", "文化建设", "社会建设"], "政＿＿＿  ·  文＿＿＿  ·  社＿＿＿"], ["[1]是习近平文化思想的重大创新观点，是宣传思想文化工作的方向所在、力量所在、优势所在。", "<mark>坚持党的文化领导权</mark>是习近平文化思想的重大创新观点，是宣传思想文化工作的方向所在、力量所在、优势所在。</div>", ["坚持", "党的", "文化领导权"], "坚＿＿＿＿＿＿＿＿"], ["“十五五”时期经济社会发展的主要目标:高质量发展取得显著成效，科技自立自强水平大幅提高，进一步全面深化改革取得新突破，[1]明显提升，[2]不断提高，美丽中国建设取得新的重大进展，国家安全屏障更加巩固。", "“十五五”时期经济社会发展的主要目标:高质量发展取得显著成效，科技自立自强水平大幅提高，进一步全面深化改革取得新突破，<mark>社会文明程度</mark>明显提升，<mark>人民生活品质</mark>不断提高，美丽中国建设取得新的重大进展，国家安全屏障更加巩固。</div>", ["社会", "文明程度", "人民", "生活品质"], "社＿＿＿＿＿  ·  人＿＿＿＿＿"], ["全党全军全国各族人民要更加紧密地团结在以习近平同志为核心的党中央周围，为基本实现社会主义现代化而共同奋斗，不断开创以[1]全面推进强国建设、民族复兴伟业新局面。", "全党全军全国各族人民要更加紧密地团结在以习近平同志为核心的党中央周围，为基本实现社会主义现代化而共同奋斗，不断开创以<mark>中国式现代化</mark>全面推进强国建设、民族复兴伟业新局面。</div>", ["中国式", "现代化"], "中＿＿＿＿＿"], ["推进[1]。完善人民军队领导管理体制机制，调整优化联合作战体系。", "推进<mark>军事治理现代化</mark>。完善人民军队领导管理体制机制，调整优化联合作战体系。</div>", ["军事治理", "现代化"], "军＿＿＿＿＿＿"], ["中国共产党的入党誓词是什么？", "<p>我志愿加入中国共产党，拥护党的纲领，遵守党的章程，履行党员义务，执行党的决定，严守党的纪律，保守党的秘密，对党忠诚，积极工作，为共产主义奋斗终身，随时准备为党和人民牺牲一切，永不叛党。</p></div>", ["我志愿加入中国共产党", "拥护党的纲领", "遵守党的章程", "履行党员义务", "执行党的决定", "严守党的纪律", "保守党的秘密", "对党忠诚", "积极工作", "为共产主义奋斗终身", "随时准备为党和人民牺牲一切", "永不叛党"], "纲领章程 → 义务决定 → 纪律秘密 → 忠诚工作 → 奋斗牺牲 → 永不叛党"], ["四项基本原则是我们的立国之本，四项基本原则指的是什么？", "<p>坚持社会主义道路，坚持人民民主专政，坚持中国共产党的领导，坚持马克思列宁主义、毛泽东思想。</p></div>", ["坚持社会主义道路", "坚持人民民主专政", "坚持中国共产党的领导", "坚持马克思列宁主义、毛泽东思想"], "道路 → 专政 → 领导 → 指导思想"], ["中国共产党的性质是什么?", "<p>中国共产党是中国工人阶级的先锋队，同时是中国人民和中华民族的先锋队，是中国特色社会主义事业的领导核心，代表中国先进生产力的发展要求，代表中国先进文化的前进方向，代表中国最广大人民的根本利益。党的最高理想和最终目标是实现共产主义。</p></div>", ["中国共产党是中国工人阶级的先锋队", "同时是中国人民和中华民族的先锋队", "是中国特色社会主义事业的领导核心", "代表中国先进生产力的发展要求", "代表中国先进文化的前进方向", "代表中国最广大人民的根本利益", "党的最高理想和最终目标是实现共产主义"], "两个先锋队 → 领导核心 → 三个代表 → 最高理想和最终目标"], ["党的群众路线是什么?", "<p>一切为了群众，一切依靠群众，从群众中来，到群众中去。</p></div>", ["一切为了群众", "一切依靠群众", "从群众中来", "到群众中去"], "为了群众 → 依靠群众 → 从群众中来 → 到群众中去"], ["党的全国代表大会的职权是什么?", "<p>①听取和审查中央委员会的报告</p><p>②审查中央纪律检查委员会的报告</p><p>③讨论并决定党的重大问题</p><p>④修改党的章程</p><p>⑤选举中央委员会</p><p>⑥选举中央纪律检查委员会</p></div>", ["听取和审查中央委员会的报告", "审查中央纪律检查委员会的报告", "讨论并决定党的重大问题", "修改党的章程", "选举中央委员会", "选举中央纪律检查委员会"], "两份报告 → 重大问题 → 修改党章 → 两个选举"], ["民主集中制“四个服从”的原则的主要内容是什么?", "<p>党员个人服从党的组织，少数服从多数，下级组织服从上级组织，全党各个组织和全体党员服从党的全国代表大会和中央委员会。</p></div>", ["党员个人服从党的组织", "少数服从多数", "下级组织服从上级组织", "全党各个组织和全体党员服从党的全国代表大会和中央委员会"], "个人服从组织 → 少数服从多数 → 下级服从上级 → 全党服从党的全国代表大会和中央委员会"], ["“十五五”时期经济社会发展必须遵循的六个“坚持”是什么？", "<p>1. 坚持党的全面领导</p><p>2. 坚持以人民为中心</p><p>3. 坚持新发展理念</p><p>4. 坚持深化改革开放</p><p>5. 坚持系统观念</p><p>6. 坚持发扬斗争精神</p></div>", ["坚持党的全面领导", "坚持以人民为中心", "坚持新发展理念", "坚持深化改革开放", "坚持系统观念", "坚持发扬斗争精神"], "党的全面领导 → 人民中心 → 新发展理念 → 改革开放 → 系统观念 → 斗争精神"], ["党的六项纪律是什么？", "<p>政治纪律、组织纪律、廉洁纪律、群众纪律、工作纪律、生活纪律‍‍。</p></div>", ["政治纪律", "组织纪律", "廉洁纪律", "群众纪律", "工作纪律", "生活纪律"], "政治 → 组织 → 廉洁 → 群众 → 工作 → 生活"], ["端正的入党动机是什么？结合自身情况，谈谈怎么用实际行动加入中国共产党？", "<p>答：端正的入党动机：</p><p>要有为共产主义和中国特色社会主义奋斗终身的坚决信念。</p><p>要树立全心全意为人民服务的意识并落实到实际行动当中。</p><p>第三，要有在生产、工作、学习和社会生活中起先锋模范作用的觉悟。</p><p>加入中国共产党：</p><p>①认真学习马克思主义理论，确立正确的入党动机。</p><p>②通过实践锻炼，不断端正入党动机。</p><p>③加强主观世界改造，加强党性修养，克服不正确的入党动机。</p><p>④主动靠拢党组织，争取党组织的帮助、培养、教育。</p></div>", ["奋斗信念", "服务人民", "先锋模范", "理论学习", "实践锻炼", "党性修养", "靠拢组织"], "动机：奋斗信念、服务人民、先锋模范。行动：理论学习、实践锻炼、党性修养、靠拢组织。"], ["结合实际谈谈如何以自己的实际行动争取早日加入党组织?", "<p>第一，不断加强理论学习和党性锻炼，切实端正入党动机，努力做到在思想上首先入党；</p><p>第二，按照党员标准严格要求自己一是正确认识和对待党员标准，明确努力方向;自觉接受党组织的培养、教育和考察；努力实践习近平新时代中国特色社会主义思想，以实际行动争取入党；</p><p>第三，严格履行党章规定的入党手续，争取早日在组织上入党。</p></div>", ["思想上入党", "按党员标准要求自己", "履行入党手续"], "思想上入党 → 按党员标准要求自己 → 履行入党手续"], ["谈谈你对“中国共产党为什么能，中国特色社会主义为什么好，归根到底是马克思主义行，是中国化时代化的马克思主义行”这一论述的理解。（开放回答）", "<p>答：可以从以下四个方面并结合自己的观点进行论述。</p><p>第一，理论科学；</p><p>第二，价值正确；</p><p>第三，发展前沿；</p><p>第四，实践有效。</p></div>", ["理论科学", "价值正确", "发展前沿", "实践有效"], "理论科学 → 价值正确 → 发展前沿 → 实践有效"], ["作为入党积极分子，如何发挥积极和先锋模范作用？（开放回答）", "<p>答：可以从以下三个方面论述：</p><p>第一，在生活中；</p><p>第二，在学习中；</p><p>第三，在工作中。</p></div>", ["生活", "学习", "工作"], "生活 → 学习 → 工作"], ["结合二十届四中全会精神，论述青年应如何在推进国家治理体系和治理能力现代化的进程中，主动担当作为、贡献青春力量？", "<p>①学习先进理论。深入学习二十届四中全会精神，深刻理解国家治理的核心要义与实践要求，筑牢思想根基。</p><p>②参与基层治理。主动投身社区服务、乡村振兴等基层实践，为基层治理建言献策。</p><p>③自觉遵守法律法规。自觉遵守国家法律法规与制度规范，积极宣传治理体系相关政策，带动身边人形成尊规守纪的良好氛围。</p><p>④将个人理想与时代发展想结合。将个人发展融入国家治理大局，以青春行动回应时代召唤。</p></div>", ["学习理论", "参与基层治理", "遵守法律法规", "将个人理想融入国家治理"], "学习理论 → 参与基层治理 → 遵守法律法规 → 将个人理想融入国家治理"], ["党的二十届四中全会强调 “持之以恒推进全面从严治党” 的重大意义，作为入党积极分子应如何践行全面从严治党要求？", "<p>①强化理论武装，深入学习习近平新时代中国特色社会主义思想，深刻领悟 “两个确立” 的决定性意义，增强 “四个意识”、坚定 “四个自信”、做到 “两个维护”。</p><p>②严守纪律，自觉学习党章党规党纪，从小事小节上加强修养，坚决抵制 “四风” 问题，筑牢廉洁自律防线。</p><p>③主动担当作为，在学习工作中履职尽责，杜绝松劲歇脚、消极应付心态，以实际行动践行初心使命。</p><p>④参与组织生活，积极参加党支部 “三会一课”、主题党日等活动，主动接受组织和群众监督，及时纠正自身不足。</p></div>", ["理论武装", "严守纪律", "担当作为", "参与组织生活并接受监督"], "理论武装 → 严守纪律 → 担当作为 → 参与组织生活并接受监督"], ["党的二十届四中全会强调 “青年强，则国家强”，要求引导青年一代在推进中国式现代化中勇担使命。作为入党积极分子，应如何锤炼自身品格，将个人理想融入国家发展大局？", "<p>① 坚定理想信念，筑牢思想之基。深入学习习近平新时代中国特色社会主义思想和全会精神，深刻领悟 “两个确立” ，增强 “四个意识”、坚定 “四个自信”、做到 “两个维护”，树立为共产主义事业奋斗终身的远大理想。</p><p>② 锤炼过硬作风，培养优良品格。在学习工作中发扬求真务实、精益求精的作风，面对困难敢于担当、善于斗争。</p><p>③结合时代发展规划成长路径。围绕 “十五五” 时期经济社会发展目标，结合自身专业特长，把个人发展融入国家发展大局中，以青春之我、奋斗之我为中国式现代化贡献力量。</p></div>", ["坚定理想信念", "锤炼作风品格", "结合时代发展规划成长"], "坚定理想信念 → 锤炼作风品格 → 结合时代发展规划成长"]],$=id=>document.getElementById(id),p=$('panel'),key='dango45-v1'
+const seq=bank.map((_,i)=>i),names=['碎片花园','连句溪谷','提纲山顶'],type=i=>i<30?0:i<38?1:2
+let s={levels:seq.map(()=>0),queue:seq.slice(),coins:0,owned:[],decor:[],mute:false,miss:[],mode:'all'},ac,view='',hit=-9999,pet=-9999
+try{s=JSON.parse(localStorage.getItem(key))||s}catch{}
+const minute=60000,day=1440*minute
+if(!s.recall)s.recall=seq.map(i=>({due:s.levels[i]===3?Date.now():0,step:0,first:0,verified:false}))
+function dueList(){
+ const now=Date.now()
+ return seq.filter(i=>s.recall[i].due&&s.recall[i].due<=now).sort((a,b)=>s.recall[a].due-s.recall[b].due)
+}
+function stamp(t){return new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}
+function banner(){
+ const due=dueList()
+ $('summary').textContent='可复习 '+due.length+' · 隔天背出 '+s.recall.filter(r=>r.verified).length
+ $('today').textContent=due.length?'复习这组':'随机一题'
+ $('timing').textContent=due.length?'先试着背一遍，再对照原文。':'随时可从图鉴选题，或随机抽一题。'
+}
+function review(){
+ const due=dueList()
+ if(due.length){s.queue=[...due,...s.queue.filter(i=>!due.includes(i))]}
+ else{
+ let pool=seq.filter(i=>i!==s.queue[0]&&s.levels[i]<3)
+ if(!pool.length)pool=seq.filter(i=>i!==s.queue[0])
+ let i=mix(pool)[0]
+ s.queue=[i,...s.queue.filter(x=>x!==i)]
+ }
+ play()
+}
+$('today').onclick=review
+setInterval(banner,30000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)banner()})
+function schedule(i,pass,hard,now=Date.now()){
+ const r=s.recall[i]
+ if(!pass){Object.assign(r,{due:0,step:0,first:0,verified:false});return}
+ if(!r.first)r.first=now
+ if(!hard&&r.due>now)return
+ if(!hard&&now-r.first>=day)r.verified=true
+ if(hard){r.step=0;r.verified=false;r.first=now}
+ let delay=[10*minute,day,2*day,3*day,7*day][r.step]
+ r.step=Math.min(4,r.step+1)
+ r.due=now+delay
+ 
+}
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{$('warn').textContent='此窗口无法保存进度，请不要关闭。'}}
+const count=()=>s.levels.filter(x=>x===3).length,stage=()=>count()>=25?2:count()>=5?1:0
+function stats(){banner()
+ $('stats').innerHTML='<span>团子 · '+['奶猫','探险猫','星冠猫'][stage()]+'</span><span>金币 '+s.coins+'</span><span>背出 '+count()+' / 45</span>'
+ $('snd').textContent=s.mute?'静音':'有声';save()
+}
+function sound(notes){
+ if(s.mute)return
+ try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})
+ notes.forEach((v,i)=>{let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.075;o.type='triangle';o.frequency.value=v;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.23,t+.009);g.gain.exponentialRampToValueAtTime(.001,t+.21);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch{}
+}
+function pop(text,good=true){
+ if(good)hit=performance.now()
+ sound(good?[523,784,1047]:[330,220]);let f=$('float');f.textContent=text;f.className='';void f.offsetWidth;f.className='show'
+}
+$('snd').onclick=()=>{s.mute=!s.mute;stats();sound([660,880])}
+const ctx=document.querySelector('canvas').getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+const ink='#50323b',cream='#fff4d7',orange='#f79c47',green='#569e63'
+function r(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function sprite(pattern,x,y,k,pal){pattern.split('/').forEach((row,j)=>[...row].forEach((v,i)=>{if(pal[v])r(x+i*k,y+j*k,k,k,pal[v])}))}
+const cat='  xx       xx  /  xox     xox  /  xwoxxxxxowx  /  xooobobooox  / xwooooooooowx / xwwxwwwwwxwwx / xppxwwrwwxppx / xwwwwxxxwwwwx /  xwwwwwwwwwx  /xx xxxxxxxx x  /xoxxowwwwwox   / xooowwwwwox   /  xxwwxxxwwx   /    xx   xx    '
+function draw(t){
+ let home=view==='home',d=reduce?9999:t-hit,jump=d<430?Math.sin(d/430*Math.PI):0,bob=reduce?0:Math.sin(t/280),z=type(s.queue[0]??0)
+ r(0,0,320,82,['#99ddea','#c1c7ff','#ffbc9c'][z])
+ function cloud(x,y){r(x,y,36,5,cream);r(x+7,y-5,21,6,cream);r(x+12,y-9,9,5,cream)}
+ cloud(21,17);cloud(137,24);cloud(271,12)
+ r(229,8,22,22,'#ffe87b');r(225,12,30,14,'#ffe87b')
+ for(let i=0;i<320;i+=4)r(i,42+9*Math.sin(i/24),4,40,'#8fc78c')
+ for(let x of [6,26,275,301]){r(x,39,6,30,'#9f6341');for(let j=0;j<5;j++)r(x-3-j*3,14+j*6,12+j*6,9,j<2?'#8cc859':green)}
+ r(0,60,320,22,'#9ada68');r(0,72,320,10,'#bd7550');r(0,69,320,5,'#6eb04d')
+ for(let i=1;i<18;i++){let x=i*19,y=60+i%3*2;r(x,y,2,5,green);r(x-1,y-2,4,3,i%2?cream:'#ff8a95')}
+ if(home){
+ r(0,0,320,82,'#ffdfa7');for(let i=0;i<320;i+=16)r(i,0,2,52,'#f8c991')
+ r(0,51,320,31,'#bc7954');for(let y=54;y<82;y+=9)r(0,y,320,7,'#e6a869')
+ r(137,6,50,41,ink);r(140,9,44,35,'#a2e2eb');cloud(143,28);r(161,8,3,37,cream);r(139,24,47,3,cream)
+ if(s.decor.includes(0)){r(48,60,90,16,'#c85663');r(51,63,84,10,'#fa9c93');r(57,66,72,4,'#ffe195')}
+ if(s.decor.includes(1)){r(25,46,17,16,'#bb5d44');r(32,27,3,22,green);for(let j=0;j<3;j++){r(22,28+j*6,11,4,green);r(35,25+j*6,9,5,'#69b05a')}r(29,21,9,8,'#f27b67')}
+ if(s.decor.includes(2)){r(261,29,6,35,ink);r(252,58,24,5,ink);r(251,15,26,18,'#fa9737');r(247,24,34,9,'#ffef87')}
+ if(s.decor.includes(3)){r(190,42,50,25,ink);r(193,44,44,20,'#a67bdf');r(198,40,33,7,cream);r(185,38,9,28,'#ba8bef');r(235,38,9,28,'#ba8bef')}
+ if(s.decor.includes(4))for(let i=0;i<10;i++){r(i*32,0,32,3,ink);r(i*32+9,3,6,7,i%2?'#ff8282':'#fff875')}
+ if(s.decor.includes(5))sprite('  xxx / xwwx /xwwwwx/xwxwxx/ xwwx /  xx  ',200,17+bob,3,{x:ink,w:'#fff6a1'})
+ }
+ let x=67+96*jump,y=26+Math.round(bob)-jump*19-(t-pet<350&&!reduce?8:0)
+ r(x+3,65,38,3,'#78544066')
+ sprite(cat,x,y,3,{x:ink,w:cream,o:orange,b:'#ca6538',p:'#ff9a94',r:'#ba5060'})
+ if(stage())r(x+10,y+27,25,4,'#e84e42')
+ if(stage()===2)sprite('y y y/yyyyy/ooooo',x+15,y-5,3,{y:'#ffe53f',o:orange})
+ if(!home){
+ let k=z===2?4:3,X=205+(d>130&&d<410?Math.sin((d-130)/280*Math.PI)*12:0),Y=66-10*k+bob*2
+ r(203,65,46,3,'#78544066')
+ sprite('     xx     /    xwwx    /  xxwgggxx  / xwwggggggx / xwgggggggx /xggxggggxggx/xggxggggxggx/xgppgxxgppgx/ xggggggggx /  xxxxxxxx  ',X,Y,k,{x:ink,w:cream,g:d>120&&d<260?cream:['#5bd5ac','#ae96ef','#fc9093'][z],p:'#ffabb3'})
+ if(d>130&&d<520)for(let i=0;i<13;i++){let a=(d-130)/8;r(212+a*Math.cos(i*3),48+a*Math.sin(i*3),4,4,i%2?cream:'#ffde38')}
+ }
+ requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw)
+$('scene').onclick=()=>{pet=performance.now();sound([660,988])}
+function start(v){view=v;p.replaceChildren();stats();window.scrollTo(0,0)}
+function add(tag,txt='',cls='',parent=p){let e=document.createElement(tag);e.className=cls;e.textContent=txt;parent.append(e);return e}
+function btn(txt,fn,cls='',parent=p){let e=add('button',txt,cls,parent);e.onclick=fn;return e}
+function opts(labels,fn){let el=add('select');el.setAttribute('aria-label','选择练习范围');labels.forEach((v,i)=>{let o=add('option',v,'',el);o.value=i});el.onchange=()=>fn(+el.value);return el}
+function mix(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function answer(i){let a=add('article');a.innerHTML=bank[i][1]}
+function track(i){let t=type(i);return names[t]+' · '+['填空','简答','论述'][t]+' '+(i-[0,30,38][t]+1)}
+function choose(mode){
+ s.mode=mode
+ s.queue=mode==='all'?seq.filter(i=>s.levels[i]<3):mode==='retry'?s.miss.slice():mode==='test'?mix(seq.slice()):seq.filter(i=>type(i)===mode&&s.levels[i]<3)
+ play()
+}
+function library(){
+ start('map');add('b','记忆图鉴 · '+count()+' / 45')
+ let row=add('div','','chips')
+ btn('全部未背会',()=>choose('all'),'go',row)
+ btn('随便背一题',()=>{let i=mix(seq.slice())[0];s.mode='all';s.queue=[i,...s.queue.filter(x=>x!==i)];play()},'',row)
+ btn('再练易忘题 '+s.miss.length,()=>choose('retry'),'',row).disabled=!s.miss.length
+ btn('乱序自测 45 题',()=>choose('test'),'sun',row)
+ add('small','○ 初识　◔ 已拼好　◑ 已回忆　★ 独立背出')
+ names.forEach((name,k)=>{
+ let r=add('nav');add('b',name+' · '+['填空','简答','论述'][k],'',r)
+ btn('练这一组',()=>choose(k),'',r).disabled=!seq.some(i=>type(i)===k&&s.levels[i]<3)
+ let grid=add('div');grid.className='tiles'
+ seq.filter(i=>type(i)===k).forEach((i,j)=>{
+ let e=btn((j+1)+['○','◔','◑','★'][s.levels[i]],()=>{s.mode='all';s.queue=[i,...s.queue.filter(x=>x!==i)];play()},s.levels[i]===3?'done':'',grid)
+ e.title=bank[i][0];e.setAttribute('aria-label',e.textContent+' '+e.title)
+ })
+ })
+ btn('继续冒险',play,'go')
+}
+const chestPrice=()=>[10,20,35,55,80,110][s.owned.length]
+const furniture=['草莓地毯','窗边小花','蜂蜜落地灯','葡萄沙发','星糖灯串','月光精灵']
+function house(){$('home').textContent='小屋';
+ start('home');add('b','团子的家 · '+s.owned.length+' / 6 件家具')
+ add('div',stage()===2?'团子戴上了星冠！':'再背会 '+((stage()?25:5)-count())+' 题，团子就能进化。')
+ let row=add('nav');btn('继续冒险',play,'go',row)
+ const left=furniture.map((_,i)=>i).filter(i=>!s.owned.includes(i))
+ const price=chestPrice()
+ if(left.length)btn('开宝箱 · '+price+' 金币',()=>{
+ if(s.coins<price)return
+ let i=mix(left)[0];s.coins-=price;s.owned.push(i);s.decor.push(i);house();let reward=add('article','🎁  获得「'+furniture[i]+'」 · 已摆进小屋');p.prepend(reward);if(!reduce)reward.animate([{transform:'scale(.65) rotate(-4deg)'},{transform:'scale(1.05) rotate(2deg)'},{transform:'scale(1)'}],{duration:550});pop('获得 '+furniture[i]);sound([392,523,659,784,1047])
+ },'sun',row).disabled=s.coins<price
+ add('small','宝箱不会重复掉落。点画面可以摸摸团子。')
+ furniture.forEach((item,i)=>{
+ let r=add('div','','shop row');add('b',item,'',r)
+ if(!s.owned.includes(i))add('small','未收集','',r)
+ else btn(s.decor.includes(i)?'收起':'摆放',()=>{s.decor=s.decor.includes(i)?s.decor.filter(x=>x!==i):[...s.decor,i];house();sound([523,660])},'',r)
+ })
+}
+$('map').onclick=()=>view==='map'?play():library()
+$('home').onclick=()=>view==='home'?play():house()
+function play(){$('home').textContent=s.coins>=chestPrice()?'小屋 🎁':'小屋';
+ start('play')
+ if(!s.queue.length){
+ add('h3',count()===45?'全图鉴点亮！':'这组练完啦！')
+ add('div','独立背出 '+count()+' 题，易忘题 '+s.miss.length+' 道。')
+ let r=add('nav');btn('打开图鉴',library,'go',r);btn('回家开宝箱',house,'sun',r);return}
+ let i=s.queue[0],lv=s.mode==='test'?2:s.levels[i],q=bank[i],t=type(i)
+ let row=add('div','','row');add('b',track(i),'',row)
+ add('small',lv===3?'自由复习 · 无提示':lv===0?'① 读一遍':lv===1?'② 提示回忆':'③ 独立背诵','',row)
+ add('h3',q[0])
+ if(!lv){
+ add('small',t?'记忆路线 · '+q[3]:'先读出标亮的词，再试着拼回来。')
+ answer(i)
+ let r=add('nav');btn('换一题',()=>{s.queue.push(s.queue.shift());play()},'',r).disabled=s.queue.length<2
+ btn(['开始拼词','开始接龙','击破提纲护盾'][t]+' →',()=>puzzle(i),'go',r)
+ }else{
+ if(lv===1)add('article','提示 · '+q[3])
+ add('small',t===2?'先口述要点，再试着展开每一点。':'先不看答案，完整背一遍。')
+ let a=add('textarea');a.placeholder='也可以在这里默写（选填）';a.rows=2
+ let r=add('nav')
+ btn('对照原文',()=>{
+ r.remove();a.readOnly=true;if(!a.value)a.remove()
+ answer(i);add('small','请按刚才的回忆自评。漏掉关键内容就再练一次。')
+ let f=add('nav')
+ btn('没记牢',()=>finish(i,false),'',f)
+ if(lv>=2)btn('勉强背出',()=>finish(i,true,true),'sun',f)
+ btn(lv===1?'提示下背出了':'独立背出了',()=>finish(i,true),'go',f)
+ f.scrollIntoView({block:'nearest'})
+ },'go',r)
+ }
+}
+function puzzle(i){
+ start('puzzle')
+ let [q,,parts]=bank[i],t=type(i),n=0,bad=false
+ add('b',track(i)+' · '+['依次拼出空缺','按原文顺序接龙','按提纲顺序破盾'][t])
+ add('h3',q)
+ let bar=add('div','','',add('div','','bar'));bar.style.width='0%'
+ let line=add('div');line.id='line'
+ let msg=add('div');msg.id='note';msg.setAttribute('role','status')
+ let tray=add('div','','chips'),nav=add('nav')
+ function round(){
+ tray.replaceChildren()
+ let end=Math.min(n+4,parts.length)
+ if(parts.length-end===1)end++
+ let words=parts.slice(n,end)
+ if(!t){
+ let pool=i===0?['经济','建设']:i===21?['思想','文化']:i===23?['一名','三名']:mix([...new Set(bank.slice(0,30).flatMap(x=>x[2]))].filter(x=>!parts.includes(x)))
+ words.push(...pool.slice(0,2))
+ }
+ mix(words)
+ if(words.every((x,k)=>x===parts[n+k]))words.reverse()
+ for(let word of words){
+ let e=btn(word,()=>{
+ if(word!==parts[n]){bad=true;msg.textContent='顺序不对，换一块试试。';pop('再试试',false);return}
+ e.disabled=true;n++;line.textContent=parts.slice(0,n).join(t?' → ':'');msg.textContent='';bar.style.width=n/parts.length*100+'%';pop(t===2?'护盾 −1':n+' 连击')
+ if(n===parts.length){
+ tray.remove();nav.remove();add('b','拼好了！再读一遍完整答案。');answer(i)
+ let r=add('nav');btn('收下金币 →',()=>finish(i,true,bad),'go',r);r.scrollIntoView({block:'nearest'})
+ }else if(n===end)round()
+ },'',tray)
+ }
+ }
+ round()
+ btn('给个提示',()=>{bad=true;msg.textContent='下一块 · '+parts[n]},'',nav)
+ btn('重看原文',play,'',nav)
+}
+function finish(i,ok,bad=false){
+ let before=s.levels[i],test=s.mode==='test'
+ s.queue.shift()
+ if(!ok||bad){if(!s.miss.includes(i))s.miss.push(i)}
+ if(ok){
+ s.levels[i]=test?3:Math.min(3,before+1)
+ if(s.levels[i]===3&&!bad)s.miss=s.miss.filter(x=>x!==i)
+ }else s.levels[i]=0
+ const dueNow=s.recall[i].due&&s.recall[i].due<=Date.now()
+ if(!ok||s.levels[i]===3)schedule(i,ok,bad)
+ let gain=ok&&before<3?(test?9:s.levels[i]===3?5:2):0
+ if(ok&&dueNow&&!bad)gain=3
+ s.coins+=gain
+ if(!test&&s.levels[i]<3)s.queue.splice(ok?4:2,0,i)
+ let next=!s.queue.length
+ play()
+ pop(ok?(gain?'金币 +'+gain:'背出来了！'):'已加入易忘题',ok)
+ 
+ if(next)sound([392,523,659,784])
+}
+play()
+</script></html>
