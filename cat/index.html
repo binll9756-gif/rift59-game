@@ -166,25 +166,26 @@ function play(){$('home').textContent=s.coins>=chestPrice()?'小屋 🎁':'小�
  let r=add('nav');btn('打开图鉴',library,'go',r);btn('回家开宝箱',house,'sun',r);return}
  let i=s.queue[0],lv=s.mode==='test'?2:s.levels[i],q=bank[i],t=type(i)
  let row=add('div','','row');add('b',track(i),'',row)
- add('small',lv===3?'自由复习 · 无提示':lv===0?'① 读一遍':lv===1?'② 提示回忆':'③ 独立背诵','',row)
+ add('small',lv===3?'自由复习 · 无提示':lv===0?'① 先想一想':lv===1?'② 尝试回忆':'③ 独立背诵','',row)
  add('h3',q[0])
  if(!lv){
- add('small',t?'记忆路线 · '+q[3]:'先读出标亮的词，再试着拼回来。')
- answer(i)
+ add('small',['先想想空缺处填什么，再选词拼答案。','先试着背几句，再把句子排好。','先想想有哪些要点，再拼出提纲。'][t])
  let r=add('nav');btn('换一题',()=>{s.queue.push(s.queue.shift());play()},'',r).disabled=s.queue.length<2
- btn(['开始拼词','开始接龙','击破提纲护盾'][t]+' →',()=>puzzle(i),'go',r)
+ btn('看答案',e=>{e.currentTarget.remove();answer(i)},'',r)
+ btn(['选词拼空','选句接龙','选词拼提纲'][t]+' →',()=>puzzle(i),'go',r)
  }else{
- if(lv===1)add('article','提示 · '+q[3])
+ let hinted=false
  add('small',t===2?'先口述要点，再试着展开每一点。':'先不看答案，完整背一遍。')
  let a=add('textarea');a.placeholder='也可以在这里默写（选填）';a.rows=2
  let r=add('nav')
+ if(lv===1)btn('看提示',e=>{hinted=true;e.currentTarget.remove();a.before(add('article','提示 · '+q[3]))},'',r)
  btn('对照原文',()=>{
  r.remove();a.readOnly=true;if(!a.value)a.remove()
  answer(i);add('small','请按刚才的回忆自评。漏掉关键内容就再练一次。')
  let f=add('nav')
  btn('没记牢',()=>finish(i,false),'',f)
  if(lv>=2)btn('勉强背出',()=>finish(i,true,true),'sun',f)
- btn(lv===1?'提示下背出了':'独立背出了',()=>finish(i,true),'go',f)
+ btn(hinted?'提示下背出了':'独立背出了',()=>finish(i,true),'go',f)
  f.scrollIntoView({block:'nearest'})
  },'go',r)
  }
@@ -214,7 +215,7 @@ function puzzle(i){
  if(word!==parts[n]){bad=true;msg.textContent='顺序不对，换一块试试。';pop('再试试',false);return}
  e.disabled=true;n++;line.textContent=parts.slice(0,n).join(t?' → ':'');msg.textContent='';bar.style.width=n/parts.length*100+'%';pop(t===2?'护盾 −1':n+' 连击')
  if(n===parts.length){
- tray.remove();nav.remove();add('b','拼好了！再读一遍完整答案。');answer(i)
+ tray.remove();nav.remove();p.querySelector('article')?.remove();add('b','拼好了！再读一遍完整答案。');answer(i)
  let r=add('nav');btn('收下金币 →',()=>finish(i,true,bad),'go',r);r.scrollIntoView({block:'nearest'})
  }else if(n===end)round()
  },'',tray)
@@ -222,7 +223,7 @@ function puzzle(i){
  }
  round()
  btn('给个提示',()=>{bad=true;msg.textContent='下一块 · '+parts[n]},'',nav)
- btn('重看原文',play,'',nav)
+ btn('看答案',e=>{bad=true;e.currentTarget.remove();answer(i)},'',nav)
 }
 function finish(i,ok,bad=false){
  let before=s.levels[i],test=s.mode==='test'
